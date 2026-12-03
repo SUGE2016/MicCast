@@ -1,77 +1,108 @@
-# MicCast · 投屏麦克风
+<p align="center">
+  <a href="https://github.com/SUGE2016/MicCast/releases/latest"><img alt="下载最新版" src="https://img.shields.io/github/v/release/SUGE2016/MicCast?label=Download&amp;color=5599da"></a>
+  <a href="https://github.com/SUGE2016/MicCast/actions"><img alt="Windows CI" src="https://github.com/SUGE2016/MicCast/actions/workflows/windows.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-9b8cde"></a>
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-507bbd">
+</p>
 
-一个可拖动的悬浮麦克风小球，将笔记本内置麦克风送到普通双声道 VB-CABLE，供支持电脑声音分享的投屏软件传给大屏。点击开始，再点停止；停止或退出时自动恢复原来的 Windows 默认输出。
+![MicCast：点亮麦克风，把声音交给大屏](docs/images/hero.svg)
 
-**[下载最新版 MicCast.exe](https://github.com/SUGE2016/MicCast/releases/latest/download/MicCast.exe)** · [全部版本](https://github.com/SUGE2016/MicCast/releases) · [CI](https://github.com/SUGE2016/MicCast/actions)
+投屏时，也把自己的声音送过去。**MicCast 将笔记本内置麦克风接到虚拟声音输出，交给支持电脑声音分享的投屏软件传到大屏。**
 
-![悬浮麦克风的待机与扩声状态](ui-preview.png)
+桌面只留一颗 **58 像素**的小球，与 [AgendaBar](https://github.com/SUGE2016/AgendaBar) 的横条高度一致。点击开始，再点停止；拖到顺手的位置，随时看清麦克风状态。
 
-## 使用
+<p align="center">
+  <a href="https://github.com/SUGE2016/MicCast/releases/latest/download/MicCast.exe"><b>↓ 下载 MicCast.exe</b></a>
+  &nbsp; · &nbsp;
+  <a href="docs/QUICKSTART.md">快速开始</a>
+  &nbsp; · &nbsp;
+  <a href="https://vb-audio.com/Cable/">VB-CABLE 官方驱动</a>
+</p>
 
-1. 连接投屏软件，开启电脑声音分享。
-2. 双击下载的 `MicCast.exe`，桌面右下方出现麦克风小球。
-3. 左键点击小球开始扩声；红色外圈、声波图标和“扩声中”表示麦克风链路已启动。再次点击停止，回到蓝色外圈、斜线麦克风和“已关闭”。
+## 让讲解跟着画面走
 
-拖动小球可调整位置；右键菜单可停止、查看说明或退出。鼠标悬停可查看状态和错误详情。小球保持正圆、置顶显示，无标题栏、无任务栏按钮。外圈采用首尾连续的柔光渐变：待机转蓝光，扩声转红光，扩声时转速更快。连接时显示“连接中”，故障时显示琥珀色和“需处理”。
+| 使用场景 | 怎样用 |
+| --- | --- |
+| **教室授课** | 笔记本投屏课件，讲解声音通过投屏链路送往大屏音响 |
+| **会议室讨论** | 分享文档或方案时，点击小球接通麦克风；讨论结束后再点关闭 |
+| **软件演示与培训** | 操作演示与讲解同时进行，把按钮放在屏幕边缘，随时启停 |
 
-中心为银灰色金属蚀刻麦克风图标；扩声时两侧显示向外展开的双层声波弧线。
+前提是投屏软件能捕获 **Windows 当前默认播放设备**的声音。ESHOW 是一个使用示例；其他投屏工具满足这一条件也可尝试。不同设备组合的兼容性、延迟和实际扩声效果仍需现场验证。
 
-应用自动选择内置麦克风阵列和普通 VB-CABLE 播放端，无需手动修改 Windows 默认输出。本机播放端名称为 **扬声器 (VB-Audio Virtual Cable)**；英文名称可能为 **CABLE Input**。16 Ch 设备及 CABLE Output 录音端会被排除。若存在多个匹配设备，会提示处理重复设备。
+## 看颜色，也看文字
 
-首次使用需单独安装 [VB-CABLE 官方驱动](https://vb-audio.com/Cable/)，并允许桌面应用使用麦克风。缺少驱动时，小球显示琥珀色“需安装”，自动显示安装引导，提供“打开官方下载页”按钮；右键菜单也保留安装入口。安装后重启 Windows，再打开 MicCast。项目不包含驱动安装包。运行环境为 Windows x64、.NET Framework 4.7.2 或兼容的 4.x 运行时；当前已验证本机的音频链路。
+<table>
+<tr><th>待机 · 麦克风关闭</th><th>扩声 · 链路已接通</th><th>需要安装或处理</th></tr>
+<tr>
+<td align="center"><img src="docs/images/idle.png" width="132" alt="蓝色光圈、斜线麦克风、已关闭"></td>
+<td align="center"><img src="docs/images/live.png" width="132" alt="红色光圈、声波、扩声中"></td>
+<td align="center"><img src="docs/images/setup.png" width="132" alt="琥珀色光圈、需安装"></td>
+</tr>
+<tr><td>点击一次开始</td><td>再次点击停止</td><td>悬停查看原因，点击打开安装引导</td></tr>
+</table>
 
-投屏软件需要能够捕获 Windows 当前默认播放设备的声音。ESHOW 是一个使用示例；各软件是否跟随默认输出，以及声音延迟和实际扩声效果，需要现场验证。如果大屏没有声音，在扩声开启后重新开关投屏软件的电脑声音分享，使其重新捕获当前输出。大屏先保持较低音量，逐步调高，留意啸叫。
+状态图来自程序界面渲染，图中放大展示。实际直径为 **58 px**，随 Windows 显示缩放调整。待机蓝光缓慢旋转，扩声时红光加快；状态文字和声波图标一起变化。
 
-麦克风只连接 VB-CABLE 播放端。跟随默认输出的媒体声音也会转入该设备；通信角色保留原设置。显式绑定电脑扬声器的其他应用仍可能从电脑出声。
+## 声音怎样到达大屏
 
-## 构建
+![声音路径：内置麦克风经 MicCast 与 VB-CABLE，交给投屏软件传往大屏音响](docs/images/audio-path.svg)
 
-固定工具链：.NET SDK **10.0.115**、.NET Framework **4.7.2 Developer Pack**、Windows SDK **10.0.19041.0**（包含 Desktop C# 元数据）。`global.json` 固定编译器版本。可从 [Microsoft .NET 下载页](https://dotnet.microsoft.com/download/dotnet)、[Framework 4.7.2 下载页](https://dotnet.microsoft.com/download/dotnet-framework/net472)及 [Windows SDK 归档](https://developer.microsoft.com/windows/downloads/sdk-archive/)取得构建工具。
+MicCast 自动选择内置麦克风阵列与普通双声道 VB-CABLE 播放端，并切换所需的默认输出。**无需手动到 Windows 声音设置里切换设备。** 停止或退出时，恢复启动前的输出设置。
 
-在项目目录执行：
+## 第一次使用，三步接通
+
+### 1 · 安装声音通道
+
+单独安装 [VB-CABLE 官方驱动](https://vb-audio.com/Cable/)，按安装提示重启 Windows，并允许桌面应用访问麦克风。MicCast 不捆绑驱动。
+
+如果未安装，小球会显示“需安装”并打开引导；右键也能找到安装入口。
+
+### 2 · 连上投屏，打开声音分享
+
+使用你的投屏软件连接大屏，开启“电脑声音分享”或对应功能。大屏音量先调低。
+
+### 3 · 点击小球，开始讲解
+
+双击 `MicCast.exe`，点击小球。看到红光和“扩声中”后，在大屏确认声音，再逐步提高音量。结束时再点一下；蓝光和“已关闭”表示扩声已停止。
+
+| 操作 | 结果 |
+| --- | --- |
+| **左键点击** | 开始 / 停止扩声 |
+| **拖动** | 移到屏幕上顺手的位置 |
+| **悬停** | 查看状态、提示或故障原因 |
+| **右键** | 停止、查看说明、安装驱动或退出 |
+| **退出** | 关闭小球，恢复原来的默认输出 |
+
+启动程序默认待机；即使设置了开机自启，也需要点击才会接通麦克风。
+
+## 声音设置与现场使用
+
+- **大屏没有声音：** 确认投屏软件开启了电脑声音分享；在 MicCast 开始扩声后，重新关闭再开启声音分享，让软件捕获当前输出。
+- **听到回声或啸叫：** 降低大屏音量，调整笔记本与音响的距离和朝向。笔记本内置麦克风的拾音范围取决于设备与摆放位置。
+- **VB-CABLE 设备选择：** 使用普通双声道播放端，常见名称为 `扬声器 (VB-Audio Virtual Cable)` 或 `CABLE Input`；排除 `16 Ch` 和 `CABLE Output` 录音端。多个匹配设备会提示处理。
+- **电脑端出声：** 麦克风只送往 VB-CABLE；跟随默认输出的媒体声音也会转入该设备。通信角色保留原设置，显式绑定电脑扬声器的应用仍可能出声。
+
+本机音频路由曾通过自测；现场曾出现未成功的情况，原因仍待确认。课堂/会议现场的兼容性和听感验证尚未完成。
+
+## 轻量运行，可靠恢复
+
+单个 EXE，无主窗口、无任务栏按钮；小球可拖动并始终置顶。运行环境为 Windows x64、.NET Framework 4.7.2 或兼容的 4.x 运行时，EXE 尚未签名。
+
+切换输出前，程序保存原来的三个声音角色；停止后逐一恢复并核对。意外终止时，下次打开会尝试恢复。恢复记录位于 `%LOCALAPPDATA%\MicCast\restore.txt`，原设备断开时需重新连接后重试。
+
+## 开发与发布
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+.\test.ps1       # 构建、逻辑测试、界面检查，不接通麦克风
+.\package.ps1    # 生成 EXE、使用说明、许可证与 SHA-256
 ```
 
-输出为单个 `bin\Release\MicCast.exe`，无需附带配置文件。构建使用本地 Windows SDK 和 Framework 引用，不需要 NuGet 依赖恢复。确定性编译已启用；相同源码和固定工具链的 EXE 可进行 SHA-256 比对。
+工具链由 `global.json` 和项目文件固定。构建依赖、硬件自测、输出恢复和源码结构详见 [开发说明](docs/DEVELOPMENT.md)。硬件自测会短暂接通麦克风并切换默认输出，执行前请确认现场条件。
 
-## 自测
+主分支与 PR 运行 CI；版本标签通过测试后自动创建 Release，用户可直接下载 EXE。
 
-不访问麦克风、不切换系统输出的逻辑测试和单 EXE 界面检查：
+---
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
-```
+**MIT · 新BUG主理人**
 
-关闭所有 MicCast 实例后，执行硬件自测：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1 -Hardware
-```
-
-硬件自测短暂接通麦克风，两次切换默认输出并恢复，结果保存至 `TestResults`。它会检查音频图处理帧数、两个默认播放角色、通信角色和停止后的三个角色。帧数证明音频图运行；大屏听感和传输延迟需要现场测试。自测不保存音频。
-
-也可通过 `MicCast.exe --self-test` 调用相同检查，退出码 0 表示通过、1 表示失败、2 表示实例冲突或参数错误。WinForms 程序的终端输出需要重定向，推荐直接使用上面的脚本。
-
-## 输出恢复
-
-切换前，三个输出角色保存在 `%LOCALAPPDATA%\MicCast\restore.txt`。恢复时逐一设置并核对，全部成功后才删除记录。停止会恢复启动前的快照，包括运行期间手动改变过的默认输出。
-
-异常终止后，下次打开 MicCast 会先恢复；也可在关闭其他实例后运行 `MicCast.exe --restore`。如果原设备已断开，重新连接后重试。恢复失败时保留记录并提示原因，正常退出会等待恢复成功。
-
-## 源码
-
-`src/MicCast.cs` 包含 AudioGraph 路由、单实例入口和硬件自测；`src/MicForm.cs` 实现悬浮小球；`src/DriverSetup.cs` 检查驱动和提供安装引导；`src/Defaults.cs` 管理三个音频角色与恢复记录；`src/DeviceSelection.cs` 定义设备筛选。`tests` 包含设备与存储故障模拟测试，以及单 EXE 启动和界面绘制检查。
-
-音频使用 Windows AudioGraph，默认输出切换调用 Windows 内部 PolicyConfig COM 接口。Windows 版本升级后需验证该接口的行为。设备名称识别目前支持中文和英文麦克风阵列名称。
-
-## CI 与 Release
-
-GitHub Actions 在 Windows Server 2022 上构建，固定使用 `global.json` 中的 SDK，运行逻辑测试及单 EXE 检查，不调用真实音频设备。主分支推送和 PR 触发 CI，产物保留 14 天。
-
-发布时同步 `VERSION`、`src/AssemblyInfo.cs`、`src/app.manifest` 的版本，并添加 `docs/releases/vX.Y.Z.md`。推送对应的 `vX.Y.Z` 标签后，CI 通过才会创建 GitHub Release，附带 `MicCast.exe`、SHA-256 校验文件、快速开始和许可证。普通分支推送不会发布 Release。
-
-## 许可证
-
-作者：**新BUG主理人**。MicCast 使用 [MIT License](LICENSE)，许可证正文也嵌入 EXE。VB-CABLE、投屏软件和 Microsoft 运行环境分别由各自提供方分发；源码项目不捆绑第三方驱动或投屏软件。
+[许可证](LICENSE) · [问题反馈](https://github.com/SUGE2016/MicCast/issues) · [AgendaBar 桌面日程条](https://github.com/SUGE2016/AgendaBar)

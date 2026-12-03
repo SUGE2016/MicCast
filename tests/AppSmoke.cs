@@ -23,12 +23,25 @@ static class AppSmoke {
             int idlePixel=0,livePixel=0;
             for(int state=0;state<3;state++) {
                 using(var form=(Form)Activator.CreateInstance(formType,true)) {
+                    if(form.ClientSize!=new Size(58,58))throw new Exception("Widget must match AgendaBar's 58-pixel height at 100% scaling.");
                     form.ClientSize=new Size(132,132);
                     if(state==1) formType.GetField("route",BindingFlags.Instance|BindingFlags.NonPublic)
                         .SetValue(form,Activator.CreateInstance(assembly.GetType("Route",true),true));
                     if(state==2) {
                         formType.GetField("missingDriver",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,true);
                         formType.GetField("failed",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,true);
+                    }
+                    if(args.Length>1){
+                        Directory.CreateDirectory(args[1]);
+                        form.ClientSize=new Size(232,232);
+                        using(var preview=new Bitmap(232,232)){
+                            using(var graphics=Graphics.FromImage(preview)){
+                                graphics.Clear(Color.Transparent);
+                                formType.GetMethod("OnPaint",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(form,new object[]{new PaintEventArgs(graphics,new Rectangle(0,0,232,232))});
+                            }
+                            preview.Save(Path.Combine(args[1],state==0?"idle.png":state==1?"live.png":"setup.png"),System.Drawing.Imaging.ImageFormat.Png);
+                        }
+                        form.ClientSize=new Size(132,132);
                     }
                     using(var bitmap=new Bitmap(132,132)) {
                         form.DrawToBitmap(bitmap,new Rectangle(0,0,132,132));

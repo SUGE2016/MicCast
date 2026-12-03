@@ -6,6 +6,7 @@ using System.Windows.Forms;
 
 // A single floating microphone. No taskbar button or rectangular window chrome.
 sealed class MicForm : Form {
+    const int WidgetDiameter=58;
     readonly ToolTip tip=new ToolTip { InitialDelay=250, ReshowDelay=100, AutoPopDelay=12000 };
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     readonly ToolStripMenuItem action=new ToolStripMenuItem("开始扩声");
@@ -13,7 +14,7 @@ sealed class MicForm : Form {
     readonly Bitmap idleRing=MakeRing(Color.FromArgb(64,155,255));
     readonly Bitmap liveRing=MakeRing(Color.FromArgb(255,66,91));
     readonly Bitmap errorRing=MakeRing(Color.FromArgb(255,177,69));
-    readonly Font statusFont=new Font("Microsoft YaHei UI",9f,FontStyle.Bold,GraphicsUnit.Pixel);
+    readonly Font statusFont=new Font("Microsoft YaHei UI",12f,FontStyle.Bold,GraphicsUnit.Pixel);
     float ringAngle=-90;
     Route route;
     bool busy,closing,dragging,pressed,hovered,failed,missingDriver;
@@ -23,7 +24,7 @@ sealed class MicForm : Form {
         Text="MicCast";
         FormBorderStyle=FormBorderStyle.None;
         AutoScaleMode=AutoScaleMode.None;
-        ClientSize=new Size(88,88);
+        ClientSize=new Size(WidgetDiameter,WidgetDiameter);
         ShowInTaskbar=false; TopMost=true; DoubleBuffered=true;
         BackColor=Color.FromArgb(18,32,54); Cursor=Cursors.Hand;
         StartPosition=FormStartPosition.Manual;
@@ -40,7 +41,7 @@ sealed class MicForm : Form {
         animation.Tick+=(s,e)=> { ringAngle=(ringAngle+(route==null ? 2f : 4f))%360; Invalidate(); };
         Shown+=async(s,e)=> {
             using(var graphics=CreateGraphics()) {
-                int diameter=(int)Math.Round(88*graphics.DpiX/96f);
+                int diameter=(int)Math.Round(WidgetDiameter*graphics.DpiX/96f);
                 ClientSize=new Size(diameter,diameter);
             }
             var area=Screen.FromPoint(Cursor.Position).WorkingArea;
