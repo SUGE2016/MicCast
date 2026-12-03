@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'VERSION must be X.Y.Z.' }
+if ($version -notmatch '^\d+\.\d+\.\d+(?:-preview)?$') { throw 'VERSION must be X.Y.Z or X.Y.Z-preview.' }
 $exe = Join-Path $PSScriptRoot 'bin\Release\MicCast.exe'
 $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
 if ($info.ProductVersion -ne $version) { throw 'Assembly version does not match VERSION.' }

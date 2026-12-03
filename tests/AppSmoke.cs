@@ -48,7 +48,6 @@ static class AppSmoke {
                     if(state==1) formType.GetField("route",BindingFlags.Instance|BindingFlags.NonPublic)
                         .SetValue(form,Activator.CreateInstance(assembly.GetType("Route",true),true));
                     if(state==2) {
-                        formType.GetField("missingDriver",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,true);
                         formType.GetField("failed",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(form,true);
                     }
                     if(args.Length>1){

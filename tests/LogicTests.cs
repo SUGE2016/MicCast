@@ -72,11 +72,13 @@ static class LogicTests {
                 var d=new FakeDevices(); var s=new FakeStore(); var session=new DefaultOutputSession(d,s);
                 for(int i=0;i<3;i++) { session.Switch("cable"); session.Restore(); session.Restore(); Original(d); }
             });
-            Run("ordinary stereo cable name selection", ()=> {
-                Check(DeviceSelection.IsCable("扬声器 (VB-Audio Virtual Cable)"));
-                Check(DeviceSelection.IsCable("CABLE Input (VB-Audio Virtual Cable)"));
-                foreach(var name in new[]{"CABLE Output (VB-Audio Virtual Cable)","Speakers (VB-Audio Virtual Cable 16 Ch)","CABLE-A Input (VB-Audio Cable A)","Speakers (Realtek Audio)"})
-                    Check(!DeviceSelection.IsCable(name));
+            Run("match the selected Windows output by endpoint identity", ()=> {
+                string endpoint="{0.0.0.00000000}.{ABC-123}";
+                Check(DeviceSelection.MatchesEndpoint(@"\\?\SWD#MMDEVAPI#"+endpoint.ToLowerInvariant()+"#{interface}",endpoint));
+                Check(!DeviceSelection.MatchesEndpoint(@"\\?\SWD#MMDEVAPI#{0.0.1.00000000}.{ABC-123}",endpoint));
+                Check(!DeviceSelection.MatchesEndpoint("other output",endpoint));
+                Check(!DeviceSelection.MatchesEndpoint("",endpoint));
+                Check(!DeviceSelection.MatchesEndpoint(endpoint,""));
             });
             Run("built-in array name selection", ()=> {
                 Check(DeviceSelection.IsMicrophone("麦克风阵列 (Realtek Audio)")); Check(DeviceSelection.IsMicrophone("Microphone Array"));

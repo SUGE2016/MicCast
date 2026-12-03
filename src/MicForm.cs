@@ -18,7 +18,8 @@ sealed class MicForm : Form {
     readonly Font statusFont=new Font("Microsoft YaHei UI",12f,FontStyle.Bold,GraphicsUnit.Pixel);
     float ringAngle=-90;
     Route route;
-    bool busy,closing,dragging,pressed,hovered,failed,missingDriver,frameQueued;
+    double gain=.25;
+    bool busy,closing,dragging,pressed,hovered,failed,frameQueued;
     Point downScreen,downWindow;
     string status="点击开始扩声\n拖动可移动 · 右键可退出";
     public MicForm() {
@@ -32,15 +33,30 @@ sealed class MicForm : Form {
         AccessibleName="投屏麦克风"; AccessibleDescription=status;
         action.Click+=async(s,e)=>await Toggle();
         var help=new ToolStripMenuItem("使用说明");
-        help.Click+=(s,e)=>tip.Show("先连接投屏软件并开启电脑声音分享。\n左键开始 / 停止扩声，拖动可移动。\n右键退出，自动恢复原来的声音输出。",this,Width/2,Height,10000);
+        help.Click+=(s,e)=>tip.Show("先连接投屏，并将 Windows 输出选为大屏。\n左键开始 / 停止，拖动可移动，右键退出。\n麦克风声音直接送往当前输出，无需虚拟声卡。\n切换输出后请停止并重新开始扩声。",this,Width/2,Height,12000);
         var exit=new ToolStripMenuItem("退出"); exit.Click+=(s,e)=>Close();
-        var install=new ToolStripMenuItem("安装 VB-CABLE…"); install.Click+=(s,e)=>DriverSetup.ShowGuide(this);
-        menu.Items.AddRange(new ToolStripItem[]{action,help,install,new ToolStripSeparator(),exit});
-        menu.Opening+=(s,e)=> { action.Text=missingDriver ? "安装声音驱动…" : route==null ? "开始扩声" : "停止扩声"; action.Enabled=!busy; };
+        var outputName=new ToolStripMenuItem("输出：跟随 Windows 当前设备") { Enabled=false };
+        var level=new ToolStripMenuItem("麦克风音量");
+        foreach(int percent in new[]{10,25,50,75,100}) {
+            double value=percent/100.0;
+            var item=new ToolStripMenuItem(percent+"%") { Checked=percent==25 };
+            item.Click+=(s,e)=> {
+                if(busy) return;
+                gain=value; if(route!=null) route.Gain=gain;
+                foreach(ToolStripMenuItem other in level.DropDownItems) other.Checked=other==item;
+            };
+            level.DropDownItems.Add(item);
+        }
+        menu.Items.AddRange(new ToolStripItem[]{action,outputName,level,help,new ToolStripSeparator(),exit});
+        menu.Opening+=async(s,e)=> {
+            action.Text=route==null ? "开始扩声" : "停止扩声"; action.Enabled=!busy; level.Enabled=!busy;
+            try { var device=route==null ? await Route.CurrentOutput() : route.Speaker; if(!IsDisposed) outputName.Text="输出："+device.Name; }
+            catch(Exception) { if(!IsDisposed) outputName.Text="输出：当前设备不可用"; }
+        };
         ContextMenuStrip=menu;
         SetStyle(ControlStyles.ResizeRedraw,true);
         animation.Tick+=(s,e)=> { ringAngle=(ringAngle+(route==null ? 2f : 4f))%360; Invalidate(); };
-        Shown+=async(s,e)=> {
+        Shown+=(s,e)=> {
             using(var graphics=CreateGraphics()) {
                 int diameter=(int)Math.Round(WidgetDiameter*graphics.DpiX/96f);
                 ClientSize=new Size(diameter,diameter);
@@ -50,15 +66,6 @@ sealed class MicForm : Form {
             try { Defaults.Restore(); } catch(Exception x) { Error("输出尚未恢复",x.Message); }
             tip.SetToolTip(this,status);
             animation.Start();
-            try {
-                bool installed=await DriverSetup.IsInstalled();
-                if(IsDisposed || route!=null || busy || failed) return;
-                missingDriver=!installed;
-                if(missingDriver) {
-                    SetState("需要安装 VB-CABLE\n点击查看安装说明",true);
-                    DriverSetup.ShowGuide(this);
-                }
-            } catch(Exception x) { if(!IsDisposed) Error("无法检查声音驱动",x.Message); }
         };
         FormClosing+=(s,e)=> {
             if(busy) { closing=true; e.Cancel=true; }
@@ -184,7 +191,7 @@ sealed class MicForm : Form {
     }
     void DrawLabel(Graphics g) {
         bool live=route!=null;
-        string label=missingDriver ? "需安装" : failed ? "需处理" : busy ? "连接中" : live ? "扩声中" : "已关闭";
+        string label=failed ? "需处理" : busy ? "连接中" : live ? "扩声中" : "已关闭";
         using(var brush=new SolidBrush(failed ? Color.FromArgb(255,210,143) : live ? Color.FromArgb(255,219,226) : Color.FromArgb(175,210,255)))
         using(var format=new StringFormat { Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center })
             g.DrawString(label,statusFont,brush,new RectangleF(14,63,60,15),format);
@@ -227,24 +234,14 @@ sealed class MicForm : Form {
         var old=route; route=null;
         try {
             if(old!=null) old.Dispose(); else Defaults.Restore();
-            if(notify) SetState("已停止扩声 · 原输出已恢复\n点击可再次开始",false);
+            if(notify) SetState("已停止扩声\n点击可再次开始",false);
             return true;
         } catch(Exception e) { Error("输出尚未恢复，请重新连接原设备后重试",e.Message); return false; }
     }
     async Task Toggle() {
         if(busy) return;
-        if(missingDriver) {
-            busy=true;
-            try {
-                missingDriver=!await DriverSetup.IsInstalled();
-                if(missingDriver) DriverSetup.ShowGuide(this);
-                else SetState("驱动已就绪 · 点击开始扩声",false);
-            } catch(Exception e) { Error("无法检查声音驱动",e.Message); }
-            finally { busy=false; if(closing) Close(); }
-            return;
-        }
         if(route!=null) { Stop(true); return; }
-        busy=true; SetState("正在连接内置麦克风…",false); var pending=new Route();
+        busy=true; SetState("正在连接内置麦克风…",false); var pending=new Route { Gain=gain };
         try {
             await pending.Open();
             if(closing) { pending.Dispose(); return; }
@@ -254,7 +251,7 @@ sealed class MicForm : Form {
                 })); } catch(InvalidOperationException) { }
             };
             pending.Start(); route=pending;
-            SetState("正在扩声 · 点击停止\n麦克风已接通，请在大屏确认声音。",false);
+            SetState("正在扩声 · 点击停止\n输出："+pending.Speaker.Name,false);
         } catch(Exception e) {
             try { pending.Dispose(); Error("暂时无法扩声",e.Message); }
             catch(Exception r) { Error("输出尚未恢复",e.Message+" "+r.Message); }

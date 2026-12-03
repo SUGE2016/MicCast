@@ -68,5 +68,7 @@ jobs:
           $expected = (Get-Content artifacts\SHA256SUMS.txt -Raw).Split(' ')[0].Trim()
           $actual = (Get-FileHash artifacts\MicCast.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expected -ne $actual) { throw 'Artifact checksum mismatch.' }
-          gh release create $env:GITHUB_REF_NAME artifacts/MicCast.exe artifacts/SHA256SUMS.txt artifacts/QUICKSTART.md artifacts/LICENSE.txt --repo $env:GITHUB_REPOSITORY --verify-tag --title "MicCast v$version" --notes-file "docs/releases/v$version.md" --latest
+          $releaseFlags = @('--latest')
+          if ($version -match '-') { $releaseFlags = @('--prerelease', '--latest=false') }
+          gh release create $env:GITHUB_REF_NAME artifacts/MicCast.exe artifacts/SHA256SUMS.txt artifacts/QUICKSTART.md artifacts/LICENSE.txt --repo $env:GITHUB_REPOSITORY --verify-tag --title "MicCast v$version" --notes-file "docs/releases/v$version.md" @releaseFlags
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

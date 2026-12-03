@@ -2,7 +2,7 @@
 <rect width="1200" height="216" rx="20" fill="#f3f6fa"/>
 <g font-family="Segoe UI,Microsoft YaHei UI,sans-serif" text-anchor="middle">
 <g fill="#fff" stroke="#d6dfeb"><rect x="24" y="35" width="234" height="106" rx="14"/><rect x="322" y="35" width="234" height="106" rx="14"/><rect x="620" y="35" width="234" height="106" rx="14"/><rect x="918" y="35" width="258" height="106" rx="14"/></g>
-<g fill="#263b54" font-size="22" font-weight="600"><text x="141" y="78">笔记本内置麦克风</text><text x="439" y="78">MicCast + VB-CABLE</text><text x="737" y="78">投屏软件</text><text x="1047" y="78">大屏音响</text></g>
-<g fill="#63778f" font-size="16"><text x="141" y="113">采集你的声音</text><text x="439" y="113">把麦克风接到虚拟输出</text><text x="737" y="113">开启“电脑声音分享”</text><text x="1047" y="113">播放传来的声音</text></g>
-<text x="600" y="184" fill="#63778f" font-size="16">点击停止或右键退出后，恢复原来的 Windows 默认声音输出。</text></g>
+<g fill="#263b54" font-size="22" font-weight="600"><text x="141" y="78">笔记本内置麦克风</text><text x="439" y="78">MicCast</text><text x="737" y="78">当前 Windows 输出</text><text x="1047" y="78">大屏音响</text></g>
+<g fill="#63778f" font-size="16"><text x="141" y="113">采集你的声音</text><text x="439" y="113">直接转发麦克风声音</text><text x="737" y="113">无线显示器 / HDMI 等</text><text x="1047" y="113">播放传来的声音</text></g>
+<text x="600" y="184" fill="#63778f" font-size="16">启动与停止均不改变 Windows 默认输出，无需虚拟声卡。</text></g>
 <g fill="none" stroke="#7998bc" stroke-width="3"><path d="M272 88h35m-9-8 9 8-9 8M570 88h35m-9-8 9 8-9 8M868 88h35m-9-8 9 8-9 8"/></g></svg>

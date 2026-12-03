@@ -28,19 +28,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1 -Hardware
 ```
 
-硬件自测短暂接通麦克风，两次切换默认输出并恢复，结果保存至 `TestResults`。它会检查音频图处理帧数、两个默认播放角色、通信角色和停止后的三个角色。帧数证明音频图运行；大屏听感和传输延迟需要现场测试。自测不保存音频。
+硬件自测短暂接通麦克风，两次启动并停止当前输出，结果保存至 `TestResults`。它检查音频处理帧数、设备故障以及三个默认输出角色是否保持不变。帧数证明音频图运行；大屏听感和回授需实际试听。自测不保存音频。
+
+`--audio-test` 提供一次 20 秒试听并自动停止；`--output` 只读显示当前目标；`--effects` 只读报告驱动提供的采集效果和播放参考配置能力。驱动报告 AEC 不代表已验证其回声消除效果。通信采集的初始输出增益为 0.25，右键可调。
 
 也可通过 `MicCast.exe --self-test` 调用相同检查，退出码 0 表示通过、1 表示失败、2 表示实例冲突或参数错误。WinForms 程序的终端输出需要重定向，推荐直接使用上面的脚本。
 
 ## 输出恢复
 
-切换前，三个输出角色保存在 `%LOCALAPPDATA%\MicCast\restore.txt`。恢复时逐一设置并核对，全部成功后才删除记录。停止会恢复启动前的快照，包括运行期间手动改变过的默认输出。
+直通版本不切换默认输出。以下逻辑用于兼容旧版：旧版本切换前将三个输出角色保存在 `%LOCALAPPDATA%\MicCast\restore.txt`。恢复时逐一设置并核对，全部成功后才删除记录。
 
 异常终止后，下次打开 MicCast 会先恢复；也可在关闭其他实例后运行 `MicCast.exe --restore`。如果原设备已断开，重新连接后重试。恢复失败时保留记录并提示原因，正常退出会等待恢复成功。
 
 ## 源码
 
-`src/MicCast.cs` 包含 AudioGraph 路由、单实例入口和硬件自测；`src/MicForm.cs` 实现悬浮小球；`src/LayeredSurface.cs` 通过预乘 Alpha 位图和 UpdateLayeredWindow 显示平滑边缘；`src/DriverSetup.cs` 检查驱动和提供安装引导；`src/Defaults.cs` 管理三个音频角色与恢复记录；`src/DeviceSelection.cs` 定义设备筛选。`tests` 包含设备与存储故障模拟测试，以及单 EXE 启动和界面绘制检查。
+`src/MicCast.cs` 包含 AudioGraph 直通路由、单实例入口和硬件自测；`src/MicForm.cs` 实现悬浮小球；`src/LayeredSurface.cs` 显示平滑透明边缘；`src/Defaults.cs` 读取默认输出并兼容旧版恢复记录；`src/DeviceSelection.cs` 定义设备筛选。`tests` 包含旧版恢复、设备筛选、单 EXE 启动和界面绘制检查。
 
 圆形底板、麦克风与光圈以三倍分辨率采样后缩小，窗口外围保留透明像素；状态文字以原生分辨率单独绘制。窗口使用逐像素透明度，边缘与桌面背景连续混合。
 
