@@ -20,6 +20,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
 ```
 
+界面检查覆盖 100%、125%、150%、200% 缩放下的圆边透明度，以及原生分层窗口的连续动画、位置更新和 GDI 资源释放。
+
 关闭所有 MicCast 实例后，执行硬件自测：
 
 ```powershell
@@ -38,7 +40,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1 -Hardware
 
 ## 源码
 
-`src/MicCast.cs` 包含 AudioGraph 路由、单实例入口和硬件自测；`src/MicForm.cs` 实现悬浮小球；`src/DriverSetup.cs` 检查驱动和提供安装引导；`src/Defaults.cs` 管理三个音频角色与恢复记录；`src/DeviceSelection.cs` 定义设备筛选。`tests` 包含设备与存储故障模拟测试，以及单 EXE 启动和界面绘制检查。
+`src/MicCast.cs` 包含 AudioGraph 路由、单实例入口和硬件自测；`src/MicForm.cs` 实现悬浮小球；`src/LayeredSurface.cs` 通过预乘 Alpha 位图和 UpdateLayeredWindow 显示平滑边缘；`src/DriverSetup.cs` 检查驱动和提供安装引导；`src/Defaults.cs` 管理三个音频角色与恢复记录；`src/DeviceSelection.cs` 定义设备筛选。`tests` 包含设备与存储故障模拟测试，以及单 EXE 启动和界面绘制检查。
+
+圆形底板、麦克风与光圈以三倍分辨率采样后缩小，窗口外围保留透明像素；状态文字以原生分辨率单独绘制。窗口使用逐像素透明度，边缘与桌面背景连续混合。
 
 音频使用 Windows AudioGraph，默认输出切换调用 Windows 内部 PolicyConfig COM 接口。Windows 版本升级后需验证该接口的行为。设备名称识别目前支持中文和英文麦克风阵列名称。
 

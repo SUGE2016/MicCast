@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -17,7 +18,7 @@ sealed class MicForm : Form {
     readonly Font statusFont=new Font("Microsoft YaHei UI",12f,FontStyle.Bold,GraphicsUnit.Pixel);
     float ringAngle=-90;
     Route route;
-    bool busy,closing,dragging,pressed,hovered,failed,missingDriver;
+    bool busy,closing,dragging,pressed,hovered,failed,missingDriver,frameQueued;
     Point downScreen,downWindow;
     string status="点击开始扩声\n拖动可移动 · 右键可退出";
     public MicForm() {
@@ -46,7 +47,6 @@ sealed class MicForm : Form {
             }
             var area=Screen.FromPoint(Cursor.Position).WorkingArea;
             Location=new Point(area.Right-Width-28,area.Bottom-Height-76);
-            UpdateShape();
             try { Defaults.Restore(); } catch(Exception x) { Error("输出尚未恢复",x.Message); }
             tip.SetToolTip(this,status);
             animation.Start();
@@ -65,14 +65,50 @@ sealed class MicForm : Form {
             else if(!Stop(false)) { closing=false; e.Cancel=true; }
         };
     }
-    void UpdateShape() {
-        using(var shape=new GraphicsPath()) {
-            int diameter=Math.Min(ClientSize.Width,ClientSize.Height);
-            shape.AddEllipse((ClientSize.Width-diameter)/2+1,(ClientSize.Height-diameter)/2+1,diameter-2,diameter-2);
-            var old=Region; Region=new Region(shape); if(old!=null) old.Dispose();
-        }
+    // A window Region clips to whole pixels; per-pixel alpha retains the smooth outline.
+    protected override CreateParams CreateParams { get { var cp=base.CreateParams; cp.ExStyle|=0x80000; return cp; } }
+    protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); QueueFrame(); }
+    protected override void OnShown(EventArgs e) { base.OnShown(e); QueueFrame(); }
+    protected override void OnInvalidated(InvalidateEventArgs e) { base.OnInvalidated(e); QueueFrame(); }
+    protected override void OnPaintBackground(PaintEventArgs e) { }
+    protected override void OnPaint(PaintEventArgs e) { QueueFrame(); }
+    void QueueFrame() {
+        if(frameQueued || !Visible || !IsHandleCreated || IsDisposed || Disposing) return;
+        frameQueued=true;
+        BeginInvoke((Action)(()=> {
+            frameQueued=false;
+            if(IsDisposed || Disposing || !Visible) return;
+            using(var frame=RenderFrame()) LayeredSurface.Present(Handle,Location,frame);
+        }));
     }
-    protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); if(Width>2 && Height>2) UpdateShape(); }
+    internal Bitmap RenderFrame() {
+        int width=Math.Max(3,ClientSize.Width),height=Math.Max(3,ClientSize.Height);
+        float diameter=Math.Min(width,height)-2;
+        var frame=new Bitmap(width,height,PixelFormat.Format32bppPArgb);
+        // Leave a transparent pixel around the circle, then downsample the artwork.
+        // Text is drawn afterwards at native resolution to keep the small label crisp.
+        using(var artwork=new Bitmap(width*3,height*3,PixelFormat.Format32bppPArgb)) {
+            using(var g=Graphics.FromImage(artwork)) {
+                g.Clear(Color.Transparent); g.SmoothingMode=SmoothingMode.AntiAlias;
+                g.TranslateTransform((width-diameter)*1.5f,(height-diameter)*1.5f);
+                g.ScaleTransform(diameter*3/88f,diameter*3/88f);
+                DrawArtwork(g);
+            }
+            using(var g=Graphics.FromImage(frame)) using(var attributes=new ImageAttributes()) {
+                g.Clear(Color.Transparent); g.CompositingMode=CompositingMode.SourceCopy;
+                g.InterpolationMode=InterpolationMode.HighQualityBicubic; g.PixelOffsetMode=PixelOffsetMode.HighQuality;
+                attributes.SetWrapMode(WrapMode.TileFlipXY);
+                g.DrawImage(artwork,new Rectangle(0,0,width,height),0,0,artwork.Width,artwork.Height,GraphicsUnit.Pixel,attributes);
+            }
+        }
+        using(var g=Graphics.FromImage(frame)) {
+            g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            g.TranslateTransform((width-diameter)/2,(height-diameter)/2);
+            g.ScaleTransform(diameter/88f,diameter/88f);
+            DrawLabel(g);
+        }
+        return frame;
+    }
     static Bitmap MakeRing(Color color) {
         // A periodic angular gradient has no head/tail seam. Cache it once;
         // animation only rotates the texture, without joining short arc segments.
@@ -113,11 +149,7 @@ sealed class MicForm : Form {
             face.StartCap=face.EndCap=LineCap.Round; graphics.DrawPath(face,path);
         }
     }
-    protected override void OnPaint(PaintEventArgs e) {
-        var g=e.Graphics; g.SmoothingMode=SmoothingMode.AntiAlias;
-        float diameter=Math.Min(ClientSize.Width,ClientSize.Height);
-        g.TranslateTransform((ClientSize.Width-diameter)/2,(ClientSize.Height-diameter)/2);
-        g.ScaleTransform(diameter/88f,diameter/88f);
+    void DrawArtwork(Graphics g) {
         bool live=route!=null;
         Color baseColor=failed ? Color.FromArgb(76,47,24) : live ? Color.FromArgb(86,22,38) : Color.FromArgb(18,32,54);
         using(var brush=new SolidBrush(baseColor)) g.FillEllipse(brush,0,0,88,88);
@@ -147,11 +179,14 @@ sealed class MicForm : Form {
             using(var cutout=new Pen(baseColor,4.2f)) g.DrawLine(cutout,32,26,56,50);
             using(var slash=new GraphicsPath()) { slash.AddLine(32,26,56,50); DrawEtched(g,slash,1.7f,255); }
         }
+        if(Focused && ShowFocusCues) using(var focus=new Pen(Color.FromArgb(200,255,255,255),1f)) { focus.DashStyle=DashStyle.Dot; g.DrawEllipse(focus,10,10,68,68); }
+    }
+    void DrawLabel(Graphics g) {
+        bool live=route!=null;
         string label=missingDriver ? "需安装" : failed ? "需处理" : busy ? "连接中" : live ? "扩声中" : "已关闭";
         using(var brush=new SolidBrush(failed ? Color.FromArgb(255,210,143) : live ? Color.FromArgb(255,219,226) : Color.FromArgb(175,210,255)))
         using(var format=new StringFormat { Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center })
             g.DrawString(label,statusFont,brush,new RectangleF(14,63,60,15),format);
-        if(Focused && ShowFocusCues) using(var focus=new Pen(Color.FromArgb(200,255,255,255),1f)) { focus.DashStyle=DashStyle.Dot; g.DrawEllipse(focus,10,10,68,68); }
     }
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hovered=true; Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hovered=false; Invalidate(); }
