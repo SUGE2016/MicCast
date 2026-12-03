@@ -66,7 +66,8 @@ sealed class MicForm : Form {
         };
     }
     // A window Region clips to whole pixels; per-pixel alpha retains the smooth outline.
-    protected override CreateParams CreateParams { get { var cp=base.CreateParams; cp.ExStyle|=0x80000; return cp; } }
+    // TOOLWINDOW keeps the widget out of the taskbar and Alt+Tab; clear APPWINDOW explicitly.
+    protected override CreateParams CreateParams { get { var cp=base.CreateParams; cp.ExStyle=(cp.ExStyle|0x80000|0x80)&~0x40000; return cp; } }
     protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); QueueFrame(); }
     protected override void OnShown(EventArgs e) { base.OnShown(e); QueueFrame(); }
     protected override void OnInvalidated(InvalidateEventArgs e) { base.OnInvalidated(e); QueueFrame(); }
